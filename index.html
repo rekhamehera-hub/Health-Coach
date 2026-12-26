@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Health Coach">
+<title>Health Coach</title>
+
+<style>
+:root {
+  --bg:#fff; --panel:#f7f7f8; --card:#fff; --text:#202123;
+  --muted:#777; --line:#e6e6e8; --accent:#2563eb;
+  --user:#f1f1f1; --shadow:0 4px 22px #0000000a;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg); color:var(--text); height:100dvh; overflow:hidden;
+}
+body.dark {
+  --bg:#212121; --panel:#171717; --card:#2b2b2b; --text:#f4f4f4;
+  --muted:#aaa; --line:#3b3b3b; --user:#303030; --shadow:0 4px 22px #0004;
+}
+button,input,textarea,select {font:inherit}
+button {cursor:pointer;color:inherit}
+.app {height:100dvh;display:flex;background:var(--bg)}
+.sidebar {
+  width:275px; flex-shrink:0; background:var(--panel);
+  display:flex; flex-direction:column; padding:12px;
+  border-right:1px solid var(--line); transition:transform .2s;
+}
+.side-top {display:flex;justify-content:space-between;align-items:center;padding:5px 4px 18px}
+.brand {display:flex;align-items:center;gap:10px;font-weight:750;font-size:17px}
+.brand-mark {
+  width:32px;height:32px;border-radius:11px;background:var(--accent);
+  color:white;display:grid;place-items:center;font-weight:800
+}
+.icon-btn {
+  border:0;background:transparent;border-radius:10px;
+  width:40px;height:40px;display:grid;place-items:center;
+}
+.icon-btn:hover,.nav-btn:hover,.chat-link:hover {background:var(--line)}
+.nav-btn {
+  display:flex;align-items:center;gap:12px;padding:11px 12px;
+  border:0;background:transparent;border-radius:11px;text-align:left;width:100%;
+  font-size:14px;margin:2px 0;
+}
+.nav-btn svg {width:19px;height:19px;flex-shrink:0}
+.side-label {font-size:12px;color:var(--muted);padding:22px 9px 8px}
+.search-box {padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);width:100%;color:var(--text);outline:none}
+.chat-list {overflow:auto;flex:1;margin-top:8px}
+.chat-link {
+  display:flex;justify-content:space-between;gap:5px;align-items:center;
+  padding:10px;border-radius:10px;font-size:13px;cursor:pointer;
+}
+.chat-link.active {background:var(--line)}
+.chat-title {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account {
+  border-top:1px solid var(--line);padding:13px 5px 4px;
+  display:flex;align-items:center;gap:10px;font-size:13px
+}
+.avatar {width:32px;height:32px;border-radius:50%;background:var(--accent);
+  color:white;display:grid;place-items:center;font-weight:700}
+.main {flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar {
+  height:58px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.top-left {display:flex;align-items:center;gap:8px}
+.model-name {font-weight:650;font-size:15px}
+.top-actions {display:flex;gap:4px}
+.content {flex:1;overflow:auto;padding:20px 16px 150px}
+.welcome {max-width:700px;margin:12vh auto 0;text-align:center}
+.welcome h1 {font-size:30px;letter-spacing:-.8px;margin:0 0 12px}
+.welcome p {color:var(--muted);font-size:15px}
+.suggestions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin:32px auto 0;max-width:620px}
+.suggestion {
+  text-align:left;padding:15px;border:1px solid var(--line);background:var(--card);
+  border-radius:15px;font-size:13px;line-height:1.4;
+}
+.suggestion strong {display:block;margin-bottom:5px}
+.messages {max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.message {display:flex;gap:12px;align-items:flex-start}
+.message.user {justify-content:flex-end}
+.message-body {max-width:min(85%,650px);line-height:1.65;font-size:15px;
+  overflow-wrap:anywhere;white-space:pre-wrap}
+.message.user .message-body {background:var(--user);padding:12px 16px;border-radius:20px}
+.message.assistant .message-body {padding:4px 0}
+.message-avatar {width:29px;height:29px;flex-shrink:0;border-radius:50%;
+  display:grid;place-items:center;background:var(--accent);color:white;font-size:12px;font-weight:700}
+.message img {max-width:220px;max-height:220px;object-fit:cover;border-radius:12px;display:block;margin-top:9px}
+.composer-wrap {
+  position:absolute;bottom:0;left:0;right:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,var(--bg) 18%);
+}
+.composer {max-width:760px;margin:auto;border:1px solid var(--line);
+  border-radius:25px;background:var(--card);box-shadow:var(--shadow);padding:9px 10px 8px}
+.composer textarea {width:100%;resize:none;max-height:120px;min-height:34px;
+  border:0;outline:0;background:transparent;color:var(--text);padding:8px 7px}
+.composer-row {display:flex;align-items:center;justify-content:space-between}
+.tools-left,.tools-right {display:flex;align-items:center;gap:6px}
+.square {
+  width:40px;height:40px;aspect-ratio:1/1;border-radius:50%;
+  border:0;background:transparent;display:grid;place-items:center;
+}
+.square:hover {background:var(--panel)}
+.square svg {width:22px;height:22px;stroke:currentColor;fill:none;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.send {
+  background:var(--text);color:var(--bg);width:38px;height:38px;
+}
+.send svg {stroke:var(--bg)}
+.mic {background:var(--panel)}
+.mic svg {width:22px;height:22px}
+.bottom-note {font-size:11px;color:var(--muted);text-align:center;margin:8px auto 0}
+.view {display:none;max-width:760px;margin:15px auto}
+.view.active {display:block}
+.view h2 {font-size:23px;margin:12px 0}
+.muted {color:var(--muted);font-size:14px;line-height:1.5}
+.card {border:1px solid var(--line);border-radius:16px;padding:16px;margin:13px 0;background:var(--card)}
+.field {margin:14px 0}
+.field label {display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+.field input,.field textarea,.field select {
+  width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;
+  color:var(--text);background:var(--bg);outline-color:var(--accent)
+}
+.field textarea {min-height:90px}
+.primary {
+  background:var(--text);color:var(--bg);border:0;border-radius:12px;padding:11px 16px;font-weight:650
+}
+.secondary {border:1px solid var(--line);background:var(--card);border-radius:11px;padding:10px 13px}
+.file-row,.diary-row {padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.small {font-size:12px;color:var(--muted)}
+.danger {color:#d04444;border:0;background:transparent}
+.overlay {display:none}
+.mobile-only {display:none}
+@media(max-width:700px) {
+  .sidebar {position:fixed;z-index:30;top:0;bottom:0;left:0;width:min(300px,85vw);
+    transform:translateX(-105%);box-shadow:var(--shadow)}
+  .sidebar.open {transform:translateX(0)}
+  .overlay.show {display:block;position:fixed;inset:0;background:#0006;z-index:25}
+  .mobile-only {display:grid}
+  .welcome {margin-top:12vh}
+  .welcome h1 {font-size:25px}
+  .suggestions {grid-template-columns:1fr 1fr}
+  .content {padding-left:14px;padding-right:14px}
+}
+@media(max-width:390px) {
+  .suggestions {grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
+      <div class="brand"><div class="brand-mark">H</div>Health Coach</div>
+      <button class="icon-btn" id="closeSidebar" aria-label="Close menu">✕</button>
+    </div>
+
+    <button class="nav-btn" id="newChat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+      New chat
+    </button>
+    <button class="nav-btn" data-view="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5Z"/><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20"/></svg>
+      Library
+    </button>
+    <button class="nav-btn" data-view="personalize">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      Personalization
+    </button>
+    <button class="nav-btn" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.8Z"/></svg>
+      Settings
+    </button>
+
+    <div class="side-label">Search chats</div>
+    <input class="search-box" id="chatSearch" placeholder="Search conversations...">
+
+    <div class="side-label">Recent</div>
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="account">
+      <div class="avatar">H</div>
+      <div><strong>Health Coach</strong><div class="small">Personal food assistant</div></div>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <section class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn mobile-only" id="openSidebar" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span class="model-name" id="topTitle">Health Coach</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">◐</button>
+        <button class="icon-btn" id="shareBtn" aria-label="Share">↗</button>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+      <section id="chatView" class="view active">
+        <div class="welcome" id="welcome">
+          <h1 id="welcomeHeading">What would you like to learn about food?</h1>
+          <p>Ask about ingredients, nutrients and balanced meals.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Tell me about the nutrients in dal."><strong>Food facts</strong>Learn about the nutrients in dal.</button>
+            <button class="suggestion" data-prompt="What makes a balanced vegetarian meal?"><strong>Balanced meals</strong>Explore different food groups.</button>
+            <button class="suggestion" data-prompt="What are some vegetarian protein sources?"><strong>Protein sources</strong>Discover plant and dairy sources.</button>
+            <button class="suggestion" data-prompt="Help me understand food labels."><strong>Food labels</strong>Understand ingredients and labels.</button>
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </section>
+
+      <section id="libraryView" class="view">
+        <h2>Library</h2>
+        <p class="muted">Your saved files on this device.</p>
+        <div class="card">
+          <input type="file" id="libraryUpload" multiple>
+          <p class="small">Choose photos or documents to add them to your local library.</p>
+        </div>
+        <div class="card" id="libraryList"></div>
+      </section>
+
+      <section id="personalizeView" class="view">
+        <h2>Personalization</h2>
+        <p class="muted">Choose how Health Coach should communicate with you.</p>
+        <div class="card">
+          <div class="field"><label for="language">Language</label>
+            <select id="language"><option value="auto">Automatic Hindi / English</option><option value="en">English</option><option value="hi">हिन्दी</option></select>
+          </div>
+          <div class="field"><label for="style">Response style</label>
+            <select id="style"><option value="balanced">Balanced and clear</option><option value="simple">Very simple explanations</option><option value="detailed">Detailed explanations</option></select>
+          </div>
+          <div class="field"><label for="diet">Food preference</label>
+            <select id="diet"><option>Vegetarian</option><option>Vegan</option><option>Eggetarian</option><option>Mixed diet</option><option>Other</option></select>
+          </div>
+          <div class="field"><label for="allergies">Food allergies</label><input id="allergies" placeholder="List any allergies"></div>
+          <div class="field"><label for="instructions">Custom instructions</label><textarea id="instructions" placeholder="Example: Use simple English. Only discuss foods I mention."></textarea></div>
+          <button class="primary" id="savePersonal">Save personalization</button>
+          <p class="small" id="personalStatus"></p>
+        </div>
+      </section>
+
+      <section id="settingsView" class="view">
+        <h2>Settings</h2>
+        <div class="card">
+          <div class="field"><label>Appearance</label>
+            <select id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use device preference</option></select>
+          </div>
+          <div class="field"><label>Chat data</label>
+            <p class="muted">Your chats and preferences are saved in this browser on this iPhone.</p>
+            <button class="secondary" id="exportData">Export my data</button>
+            <button class="danger" id="clearChats">Delete all chats</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>About Health Coach</strong>
+          <p class="muted">A personal food-learning project. It is not a medical service and does not provide personal calorie targets, weight goals or BMI interpretation.</p>
+        </div>
+      </section>
+    </main>
+
+    <div class="composer-wrap" id="composerWrap">
+      <div class="composer">
+        <div style="display:flex;align-items:center;gap:8px">
+          <textarea id="prompt" rows="1" placeholder="Message Health Coach..."></textarea>
+        </div>
+        <div class="composer-row">
+          <div class="tools-left">
+            <button class="square" id="attachBtn" aria-label="Attach a file" title="Attach a file">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <input id="attachInput" type="file" accept="image/*,.pdf,.txt,.doc,.docx" multiple hidden>
+            <button class="square" id="libraryShortcut" aria-label="Open library" title="Library">
+              <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5Z"/><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20"/></svg>
+            </button>
+          </div>
+          <div class="tools-right">
+            <button class="square mic" id="micBtn" aria-label="Dictate message" title="Dictate">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="2.5" width="6" height="12" rx="3"></rect>
+                <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path>
+              </svg>
+            </button>
+            <button class="square send" id="sendBtn" aria-label="Send message" title="Send">
+              <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-note">Health Coach can make mistakes. Check important food or health questions with a trusted professional.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEYS = {
+    chats:"hc_v2_chats", active:"hc_v2_active", profile:"hc_v2_profile",
+    files:"hc_v2_library", theme:"hc_v2_theme"
+  };
+
+  const get = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  };
+  const put = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  let chats = get(KEYS.chats, []);
+  let active = get(KEYS.active, null);
+  let profile = get(KEYS.profile, {
+    language:"auto",style:"balanced",diet:"Vegetarian",allergies:"",instructions:""
+  });
+  let files = get(KEYS.files, []);
+  let attached = [];
+
+  function id() { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function saveChats() { put(KEYS.chats,chats);put(KEYS.active,active); }
+  function chat() { return chats.find(c=>c.id===active); }
+  function language(text="") {
+    if(profile.language==="hi") return "hi";
+    if(profile.language==="en") return "en";
+    return /[\u0900-\u097F]/.test(text) ? "hi" : "en";
+  }
+  function newChat() {
+    const c={id:id(),title:"New chat",messages:[],updated:Date.now()};
+    chats.unshift(c);active=c.id;saveChats();render();showView("chat");
+  }
+  function ensureChat() { if(!chat()) newChat(); return chat(); }
+
+  function showView(name) {
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    $(name+"View").classList.add("active");
+    $("composerWrap").style.display=name==="chat"?"block":"none";
+    $("topTitle").textContent=name==="chat"?"Health Coach":name[0].toUpperCase()+name.slice(1);
+    $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
+    if(name==="library") renderLibrary();
+  }
+
+  function render() {
+    const c=chat(), area=$("messages");
+    area.innerHTML="";
+    $("welcome").style.display=c&&c.messages.length?"none":"block";
+    if(c) c.messages.forEach(m=>{
+      const row=document.createElement("div");
+      row.className="message "+m.role;
+      if(m.role==="assistant"){
+        const av=document.createElement("div");av.className="message-avatar";av.textContent="H";row.appendChild(av);
+      }
+      const body=document.createElement("div");body.className="message-body";body.textContent=m.text;
+      if(m.attachments) m.attachments.forEach(a=>{
+        if(a.type.startsWith("image/")&&a.data){
+          const img=document.createElement("img");img.src=a.data;img.alt=a.name||"Attached image";body.appendChild(img);
+        } else {
+          const p=document.createElement("div");p.className="small";p.textContent="Attachment: "+a.name;body.appendChild(p);
+        }
+      });
+      row.appendChild(body);area.appendChild(row);
+    });
+    area.scrollTop=area.scrollHeight;
+    renderChatList();
+  }
+
+  function renderChatList(filter="") {
+    const list=$("chatList");list.innerHTML="";
+    chats.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).forEach(c=>{
+      const item=document.createElement("div");item.className="chat-link"+(c.id===active?" active":"");
+      const title=document.createElement("span");title.className="chat-title";title.textContent=c.title;
+      const del=document.createElement("button");del.className="danger";del.textContent="×";del.title="Delete chat";
+      del.onclick=e=>{e.stopPropagation();chats=chats.filter(x=>x.id!==c.id);if(active===c.id)active=chats[0]?.id||null;saveChats();render();};
+      item.append(title,del);item.onclick=()=>{active=c.id;saveChats();render();showView("chat");};
+      list.appendChild(item);
+    });
+  }
+
+  function replyFor(text) {
+    const lang=language(text), t=text.toLowerCase();
+    const hi=lang==="hi";
+    const simple=profile.style==="simple";
+    let answer;
+
+    if(/calorie|calories|कैलोरी/.test(t)) answer=hi
+      ?"मैं किसी व्यक्ति के लिए कैलोरी की सीमा या वजन घटाने का लक्ष्य तय नहीं करता। मैं किसी खास भोजन के पोषक तत्व समझा सकता हूँ।"
+      :"I don't set personal calorie limits or weight-loss goals. I can explain the general nutrients in a specific food.";
+    else if(/weight|bmi|वजन|बीएमआई/.test(t)) answer=hi
+      ?"किशोरावस्था में शरीर बढ़ता और बदलता है। मैं किशोरों के लिए वजन का लक्ष्य या BMI की व्याख्या नहीं करता। संतुलित भोजन के बारे में जानकारी दे सकता हूँ।"
+      :"Bodies grow and change during the teenage years. I don't set weight goals or interpret BMI for teens, but I can explain balanced eating.";
+    else if(/protein|प्रोटीन/.test(t)) answer=hi
+      ?"प्रोटीन शरीर की वृद्धि और मरम्मत में मदद करता है। इसके स्रोतों में दाल, छोले, बीन्स, दूध, दही, सोया, मेवे और बीज शामिल हैं।"
+      :"Protein helps the body grow and repair itself. Sources include dal, chickpeas, beans, milk, curd, soy foods, nuts and seeds.";
+    else if(/dal|दाल/.test(t)) answer=hi
+      ?"दाल से पौधों वाला प्रोटीन, फाइबर और कई खनिज मिलते हैं। अलग-अलग दालों में पोषक तत्वों की मात्रा अलग हो सकती है।"
+      :"Dal provides plant protein, fibre and several minerals. Different types of dal have different nutrient profiles.";
+    else if(/hello|hi\b|hey|नमस्ते|हेलो/.test(t)) answer=hi
+      ?"नमस्ते! खाने या पोषण के बारे में क्या जानना चाहते हैं?"
+      :"Hello! What would you like to learn about food?";
+    else answer=hi
+      ?"मैं इस समय एक सीमित बिल्ट-इन फूड गाइड हूँ, पूरा AI मॉडल नहीं। जिस खाने के बारे में जानना है उसका नाम लिखें, मैं उसी पर सामान्य जानकारी देने की कोशिश करूँगा।"
+      :"I'm currently a limited built-in food guide, not a full AI model. Tell me the exact food you want to learn about, and I'll try to give relevant general information.";
+
+    if(profile.allergies.trim()) answer+="\n\n"+(hi
+      ?"ध्यान दें: आपने प्रोफ़ाइल में एलर्जी दर्ज की है — "+profile.allergies+". सामग्री की जाँच करें।"
+      :"Allergy reminder: your profile lists "+profile.allergies+". Check ingredients carefully.");
+    return answer;
+  }
+
+  function send() {
+    const text=$("prompt").value.trim();
+    if(!text&&!attached.length)return;
+    const c=ensureChat();
+    const attachments=attached.slice();
+    c.messages.push({role:"user",text,attachments});
+    if(c.title==="New chat")c.title=text.slice(0,35)||"Photo chat";
+    c.updated=Date.now();attached=[];$("prompt").value="";
+    saveChats();render();
+    const response=replyFor(text);
+    setTimeout(()=>{
+      const latest=chat();if(!latest)return;
+      latest.messages.push({role:"assistant",text:response});
+      latest.updated=Date.now();saveChats();render();
+    },350);
+  }
+
+  $("sendBtn").onclick=send;
+  $("prompt").addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}
+  });
+  $("newChat").onclick=newChat;
+  $("chatSearch").oninput=e=>renderChatList(e.target.value);
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+  document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.prompt;send();});
+
+  $("openSidebar").onclick=()=>{$("sidebar").classList.add("open");$("overlay").classList.add("show");};
+  $("closeSidebar").onclick=$("overlay").onclick=()=>{$("sidebar").classList.remove("open");$("overlay").classList.remove("show");};
+
+  $("attachBtn").onclick=()=>$("attachInput").click();
+  $("libraryShortcut").onclick=()=>showView("library");
+  $("attachInput").onchange=async e=>{
+    for(const f of e.target.files){
+      const item={name:f.name,type:f.type||"application/octet-stream",size:f.size};
+      if(f.type.startsWith("image/")&&f.size<2*1024*1024){
+        item.data=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(f);});
+      }
+      attached.push(item);
+    }
+    $("prompt").placeholder=attached.length+" file(s) attached — add a message...";
+    e.target.value="";
+  };
+
+  $("micBtn").onclick=()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){alert("Voice dictation is not available in this browser. You can type instead.");return;}
+    const rec=new SR();rec.lang=language()==="hi"?"hi-IN":"en-IN";rec.interimResults=false;
+    rec.onresult=e=>{$("prompt").value+=e.results[0][0].transcript;$("prompt").focus();};
+    rec.onerror=()=>alert("Microphone access or dictation is unavailable.");
+    try{rec.start();}catch{alert("Dictation could not start.");}
+  };
+
+  // Library stores file details locally; small images are stored as previews.
+  $("libraryUpload").onchange=async e=>{
+    for(const f of e.target.files){
+      const item={id:id(),name:f.name,type:f.type,size:f.size,added:Date.now()};
+      if(f.type.startsWith("image/")&&f.size<2*1024*1024){
+        item.data=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(f);});
+      }
+      files.unshift(item);
+    }
+    put(KEYS.files,files);renderLibrary();e.target.value="";
+  };
+
+  function renderLibrary(){
+    const list=$("libraryList");list.innerHTML="";
+    if(!files.length){list.textContent="Your library is empty. Add a file above.";return;}
+    files.forEach(f=>{
+      const row=document.createElement("div");row.className="file-row";
+      const info=document.createElement("div");
+      const name=document.createElement("strong");name.textContent=f.name;
+      const small=document.createElement("div");small.className="small";small.textContent=f.type||"File";
+      info.append(name,small);
+      const del=document.createElement("button");del.className="danger";del.textContent="Remove";
+      del.onclick=()=>{files=files.filter(x=>x.id!==f.id);put(KEYS.files,files);renderLibrary();};
+      row.append(info,del);list.append(row);
+    });
+  }
+
+  // Personalization
+  function loadProfile(){
+    $("language").value=profile.language;$("style").value=profile.style;
+    $("diet").value=profile.diet;$("allergies").value=profile.allergies;
+    $("instructions").value=profile.instructions;
+  }
+  $("savePersonal").onclick=()=>{
+    profile={language:$("language").value,style:$("style").value,diet:$("diet").value,
+      allergies:$("allergies").value,instructions:$("instructions").value};
+    put(KEYS.profile,profile);$("personalStatus").textContent="Saved on this device.";
+  };
+
+  // Theme
+  function applyTheme(value){
+    const dark=value==="dark"||(value==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
+    document.body.classList.toggle("dark",dark);
+    $("appearance").value=value;put(KEYS.theme,value);
+  }
+  $("themeBtn").onclick=()=>applyTheme(document.body.classList.contains("dark")?"light":"dark");
+  $("appearance").onchange=e=>applyTheme(e.target.value);
+
+  // Export and delete
+  $("exportData").onclick=()=>{
+    const data={chats,profile,library:files};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");
+    a.href=url;a.download="health-coach-data.json";a.click();URL.revokeObjectURL(url);
+  };
+  $("clearChats").onclick=()=>{
+    if(confirm("Delete all saved chats on this device?")){
+      chats=[];active=null;saveChats();newChat();
+    }
+  };
+  $("shareBtn").onclick=async()=>{
+    try{
+      if(navigator.share)await navigator.share({title:"Health Coach",url:location.href});
+      else {await navigator.clipboard.writeText(location.href);alert("Link copied.");}
+    }catch{}
+  };
+
+  loadProfile();
+  applyTheme(get(KEYS.theme,"light"));
+  if(!chat())newChat();else render();
+})();
+</script>
+</body>
+</html>
